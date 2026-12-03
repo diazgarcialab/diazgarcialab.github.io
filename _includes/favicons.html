@@ -19,11 +19,15 @@
 <link rel="manifest" href="{{ 'favicons/site.webmanifest' | relative_url }}" />
 
 <!-- https://metatags.io/ -->
+<!-- image shown when a link to the site is shared (Slack, social media).
+     full address, because some services don't accept a relative one -->
 <meta
   property="og:image"
-  content="{{ 'favicons/share-thumbnail.jpg' | relative_url }}"
+  content="{{ 'favicons/share.png' | absolute_url }}"
 />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
 <meta
   property="twitter:image"
-  content="{{ 'favicons/share-thumbnail.jpg' | relative_url }}"
+  content="{{ 'favicons/share.png' | absolute_url }}"
 />
