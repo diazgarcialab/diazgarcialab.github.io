@@ -42,11 +42,20 @@ defaults:
       type: "posts"
     values:
       layout: post
+  # markdown files in /_projects
+  - scope:
+      type: "projects"
+    values:
+      layout: project
 
 # collections
 collections:
   members:
     output: true
+  # one file per project, published at /projects/<file name>/
+  projects:
+    output: true
+    permalink: /projects/:name/
 
 # sass settings
 sass:

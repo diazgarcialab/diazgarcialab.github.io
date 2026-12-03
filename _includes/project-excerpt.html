@@ -1,0 +1,43 @@
+{%- comment -%}
+  Teaser for one project: image, title, summary, and a link to its page.
+  Made to be used through list.html, the same way as portrait and
+  post-excerpt:
+
+    include list.html data="projects" component="project-excerpt"
+
+  Reuses the "feature" styles, and puts the image on alternating sides.
+{%- endcomment -%}
+
+{%- assign emptyarray = "" | split: "," -%}
+{%- assign id = include.slug | default: include.id | default: "" -%}
+{%- assign projects = site.projects | default: emptyarray -%}
+
+{%- assign project = nil -%}
+{%- for p in projects -%}
+  {%- if p.slug == id -%}
+    {%- assign project = p -%}
+  {%- endif -%}
+{%- endfor -%}
+
+{%- comment -%} every other project gets its image on the right {%- endcomment -%}
+{%- capture excerpt_flip -%}{%- cycle "project-excerpt": "", "true" -%}{%- endcapture -%}
+
+{%- assign url = project.url | default: "" -%}
+
+<div class="feature project_excerpt" {% if excerpt_flip == "true" %}data-flip="true"{% endif %}>
+  <a href="{{ url | relative_url }}" class="feature_image" tabindex="-1" aria-hidden="true">
+    <img src="{{ project.image | relative_url }}" loading="lazy" alt="">
+  </a>
+  <div class="feature_text">
+    {%- if project.eyebrow -%}
+      <p class="project_eyebrow">{{ project.eyebrow | escape }}</p>
+    {%- endif -%}
+    <h3 class="feature_title">
+      <a href="{{ url | relative_url }}">{{ project.title | escape }}</a>
+    </h3>
+    {{ project.subtitle | default: project.description | markdownify }}
+    <p class="center">
+      {%- include link.html link=url text="View project" icon="fas fa-arrow-right" flip=true -%}
+    </p>
+  </div>
+</div>

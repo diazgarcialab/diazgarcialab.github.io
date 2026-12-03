@@ -1,0 +1,360 @@
+---
+---
+
+{%- comment -%}
+  Layout for project pages (the files in /_projects).
+
+  Everything on the page comes from the project file: its front matter fills
+  the sections below, and its markdown body becomes the overview text. A
+  section only shows up if the file has content for it, and the section nav
+  under the banner follows along. See /_projects for worked examples.
+
+  This layout does not extend default.html because the section nav has to
+  sit directly inside <main> to stay pinned for the whole page. If
+  default.html changes, mirror the change in the skeleton here.
+{%- endcomment -%}
+
+{%- assign overview_text = content | strip -%}
+{%- assign has_overview = false -%}
+{%- if overview_text != "" or page.overview -%}
+  {%- assign has_overview = true -%}
+{%- endif -%}
+
+<!DOCTYPE html>
+<html lang="en">
+  {% include head.html %}
+  <body>
+    {% include header.html %}
+    <main class="project">
+      <noscript>
+        <style>
+          .project_tablist { display: none !important; }
+          .project_panel[hidden] { display: block !important; margin-top: 14px; }
+        </style>
+      </noscript>
+
+      {%- comment -%} banner {%- endcomment -%}
+      <div class="project_hero" id="top">
+        {%- if page.eyebrow -%}
+          <p class="project_eyebrow">{{ page.eyebrow | escape }}</p>
+        {%- endif -%}
+        <h1 class="project_title">{{ page.title | escape }}</h1>
+        {%- if page.subtitle -%}
+          <p class="project_subtitle">
+            {{- page.subtitle | markdownify | remove: "<p>" | remove: "</p>" | strip -}}
+          </p>
+        {%- endif -%}
+        {%- if page.chips -%}
+          <div class="project_chips">
+            {%- for chip in page.chips -%}
+              <span class="project_chip">
+                {{- chip | markdownify | remove: "<p>" | remove: "</p>" | strip -}}
+              </span>
+            {%- endfor -%}
+          </div>
+        {%- endif -%}
+      </div>
+
+      {%- comment -%} section nav, pinned under the site header {%- endcomment -%}
+      <nav class="project_nav" aria-label="Project sections">
+        <ul>
+          {%- if has_overview -%}<li><a href="#overview">Overview</a></li>{%- endif -%}
+          {%- if page.goals -%}<li><a href="#goals">Goals</a></li>{%- endif -%}
+          {%- if page.approach -%}<li><a href="#approach">Approach</a></li>{%- endif -%}
+          {%- if page.timeline -%}<li><a href="#timeline">Timeline</a></li>{%- endif -%}
+          {%- if page.team -%}<li><a href="#team">Team</a></li>{%- endif -%}
+          {%- if page.updates -%}<li><a href="#updates">Project updates</a></li>{%- endif -%}
+          {%- if page.funding -%}<li><a href="#funding">Funding</a></li>{%- endif -%}
+          {%- if page.contact -%}<li><a href="#contact">Contact</a></li>{%- endif -%}
+        </ul>
+      </nav>
+
+      {%- comment -%} overview: the file's markdown body, a figure, key numbers {%- endcomment -%}
+      {%- if has_overview -%}
+        <section class="background" id="overview">
+          <h2>{{ page.overview.title | default: "Overview" | escape }}</h2>
+          {%- if page.overview.figure -%}
+            <div class="project_split">
+              <div class="project_prose">{{ content }}</div>
+              {%- include project-figure.html figure=page.overview.figure -%}
+            </div>
+          {%- else -%}
+            <div class="project_prose">{{ content }}</div>
+          {%- endif -%}
+
+          {%- if page.overview.stats -%}
+            <div class="project_stats" role="group" aria-label="Project at a glance">
+              {%- for stat in page.overview.stats -%}
+                <div class="project_stat">
+                  <b>{{ stat.value | escape }}</b>
+                  <span>
+                    {{- stat.label | markdownify | remove: "<p>" | remove: "</p>" | strip -}}
+                  </span>
+                </div>
+              {%- endfor -%}
+            </div>
+          {%- endif -%}
+
+          {%- include project-details.html items=page.overview.details -%}
+        </section>
+      {%- endif -%}
+
+      {%- comment -%} goals: one card per objective {%- endcomment -%}
+      {%- if page.goals -%}
+        <section class="background" id="goals">
+          <h2>{{ page.goals.title | default: "Goals & objectives" | escape }}</h2>
+          {%- if page.goals.lead -%}
+            <p class="project_lead">
+              {{- page.goals.lead | markdownify | remove: "<p>" | remove: "</p>" | strip -}}
+            </p>
+          {%- endif -%}
+          {%- if page.goals.objectives -%}
+            <div class="project_grid">
+              {%- for objective in page.goals.objectives -%}
+                <div class="project_card" data-color="{{ forloop.index }}">
+                  <span class="project_tag">Objective {{ forloop.index }}</span>
+                  <h3>{{ objective.title | escape }}</h3>
+                  <p>
+                    {{- objective.text | markdownify | remove: "<p>" | remove: "</p>" | strip -}}
+                  </p>
+                </div>
+              {%- endfor -%}
+            </div>
+          {%- endif -%}
+          {%- include project-figure.html figure=page.goals.figure -%}
+        </section>
+      {%- endif -%}
+
+      {%- comment -%} approach: tabs {%- endcomment -%}
+      {%- if page.approach -%}
+        <section class="background" id="approach">
+          <h2>{{ page.approach.title | default: "Activities & approach" | escape }}</h2>
+          {%- if page.approach.lead -%}
+            <p class="project_lead">
+              {{- page.approach.lead | markdownify | remove: "<p>" | remove: "</p>" | strip -}}
+            </p>
+          {%- endif -%}
+          {%- if page.approach.tabs -%}
+            <div class="project_tabs">
+              <div class="project_tablist" role="tablist" aria-label="{{ page.approach.title | default: 'Activities & approach' | escape }}">
+                {%- for tab in page.approach.tabs -%}
+                  <button
+                    class="project_tab"
+                    type="button"
+                    role="tab"
+                    id="project-tab-{{ forloop.index }}"
+                    aria-controls="project-panel-{{ forloop.index }}"
+                    aria-selected="{% if forloop.first %}true{% else %}false{% endif %}"
+                    {% unless forloop.first %}tabindex="-1"{% endunless %}
+                    data-color="{{ tab.color }}"
+                  >
+                    <span class="project_dot"></span>
+                    {{- tab.label | escape -}}
+                  </button>
+                {%- endfor -%}
+              </div>
+              {%- for tab in page.approach.tabs -%}
+                <div
+                  class="project_panel"
+                  role="tabpanel"
+                  id="project-panel-{{ forloop.index }}"
+                  aria-labelledby="project-tab-{{ forloop.index }}"
+                  {% unless forloop.first %}hidden{% endunless %}
+                >
+                  {%- if tab.figure.side -%}
+                    <div class="project_split">
+                      <div class="project_prose">
+                        {%- if tab.title -%}<h3>{{ tab.title | escape }}</h3>{%- endif -%}
+                        {{ tab.text | markdownify }}
+                      </div>
+                      {%- include project-figure.html figure=tab.figure -%}
+                    </div>
+                  {%- else -%}
+                    <div class="project_prose">
+                      {%- if tab.title -%}<h3>{{ tab.title | escape }}</h3>{%- endif -%}
+                      {{ tab.text | markdownify }}
+                    </div>
+                    {%- include project-figure.html figure=tab.figure -%}
+                  {%- endif -%}
+                </div>
+              {%- endfor -%}
+            </div>
+          {%- endif -%}
+        </section>
+      {%- endif -%}
+
+      {%- comment -%} timeline: one bar per phase, spanning whole project years {%- endcomment -%}
+      {%- if page.timeline -%}
+        <section class="background" id="timeline">
+          <h2>{{ page.timeline.title | default: "Timeline" | escape }}</h2>
+          {%- if page.timeline.period -%}
+            <p class="project_lead">Project period: <strong>{{ page.timeline.period | escape }}</strong></p>
+          {%- endif -%}
+          {%- if page.timeline.note -%}
+            <div class="project_callout">{{ page.timeline.note | markdownify }}</div>
+          {%- endif -%}
+          {%- if page.timeline.phases -%}
+            <div class="project_phases" role="region" aria-label="Project phases by year" tabindex="0">
+              <div class="project_phase_grid" style="--project-years: {{ page.timeline.years | size }}">
+                <div></div>
+                {%- for year in page.timeline.years -%}
+                  <div class="project_phase_year">Year {{ forloop.index }}<br>{{ year | escape }}</div>
+                {%- endfor -%}
+                {%- for phase in page.timeline.phases -%}
+                  {%- assign phase_row = forloop.index | plus: 1 -%}
+                  {%- assign phase_from = phase.start | plus: 1 -%}
+                  {%- assign phase_to = phase.end | plus: 2 -%}
+                  <div class="project_phase_label" style="grid-row: {{ phase_row }}">
+                    {{- phase.label | escape -}}
+                    <span class="project_hidden">
+                      {%- if phase.start == phase.end %}: year {{ phase.start }}
+                      {%- else %}: years {{ phase.start }} to {{ phase.end }}
+                      {%- endif -%}
+                    </span>
+                  </div>
+                  <div
+                    class="project_phase_bar"
+                    data-color="{{ phase.color }}"
+                    style="grid-row: {{ phase_row }}; grid-column: {{ phase_from }} / {{ phase_to }}"
+                  ></div>
+                {%- endfor -%}
+              </div>
+            </div>
+          {%- endif -%}
+        </section>
+      {%- endif -%}
+
+      {%- comment -%} team: people, then any extra groups {%- endcomment -%}
+      {%- if page.team -%}
+        <section class="background" id="team">
+          <h2>{{ page.team.title | default: "Team & collaborators" | escape }}</h2>
+          {%- if page.team.people -%}
+            <div class="project_grid project_grid_wide">
+              {%- for person in page.team.people -%}
+                <div class="project_card project_person" data-color="{{ person.color }}">
+                  {%- if person.initials -%}
+                    <div class="project_avatar" aria-hidden="true">{{ person.initials | escape }}</div>
+                  {%- endif -%}
+                  <h3>{{ person.name | escape }}</h3>
+                  {%- if person.role -%}
+                    <div class="project_role">{{ person.role | escape }}</div>
+                  {%- endif -%}
+                  {%- if person.affiliation -%}
+                    <div class="project_affiliation">{{ person.affiliation | escape }}</div>
+                  {%- endif -%}
+                  {%- if person.text -%}
+                    <p>
+                      {{- person.text | markdownify | remove: "<p>" | remove: "</p>" | strip -}}
+                    </p>
+                  {%- endif -%}
+                </div>
+              {%- endfor -%}
+            </div>
+          {%- endif -%}
+          {%- for group in page.team.groups -%}
+            <h3 class="project_subheading">{{ group.title | escape }}</h3>
+            <div class="project_grid">
+              {%- for member in group.members -%}
+                <div class="project_card project_person">
+                  <h4>{{ member.name | escape }}</h4>
+                  {%- if member.text -%}
+                    <div class="project_affiliation">
+                      {{- member.text | markdownify | remove: "<p>" | remove: "</p>" | strip -}}
+                    </div>
+                  {%- endif -%}
+                </div>
+              {%- endfor -%}
+            </div>
+          {%- endfor -%}
+          {%- if page.team.details -%}
+            <div class="project_more">
+              {%- include project-details.html items=page.team.details -%}
+            </div>
+          {%- endif -%}
+        </section>
+      {%- endif -%}
+
+      {%- comment -%} updates: shown in the order they are listed, newest first {%- endcomment -%}
+      {%- if page.updates -%}
+        <section class="background" id="updates">
+          <h2>Project updates</h2>
+          <p class="project_lead">Results, publications, and news from the project. Newest first.</p>
+          {%- for update in page.updates -%}
+            <article class="project_update">
+              <div class="project_update_date">
+                {{- update.date | escape -}}
+                {%- if update.kind %} <span class="project_kind">{{ update.kind | escape }}</span>{% endif -%}
+              </div>
+              <h3>{{ update.title | escape }}</h3>
+              {%- if update.citation -%}
+                <div class="project_cite">
+                  {{- update.citation | markdownify | remove: "<p>" | remove: "</p>" | strip -}}
+                </div>
+              {%- endif -%}
+              {%- if update.text -%}
+                <div class="project_prose">{{ update.text | markdownify }}</div>
+              {%- endif -%}
+              {%- include project-figure.html figure=update.figure -%}
+              {%- if update.links -%}
+                <div class="project_links">
+                  {%- for extra in update.links -%}
+                    {%- assign extra_type = extra.type | default: "link" -%}
+                    {%- assign extra_text = extra.text | default: "" -%}
+                    {%- include link.html type=extra_type icon="" text=extra_text tooltip="" link=extra.link style="button" -%}
+                  {%- endfor -%}
+                </div>
+              {%- endif -%}
+            </article>
+          {%- endfor -%}
+        </section>
+      {%- endif -%}
+
+      {%- comment -%} funding {%- endcomment -%}
+      {%- if page.funding -%}
+        <section class="background" id="funding">
+          <h2>Funding</h2>
+          {%- if page.funding.text -%}
+            <div class="project_card project_funding">{{ page.funding.text | markdownify }}</div>
+          {%- endif -%}
+          {%- if page.funding.disclaimer -%}
+            <p class="project_small">
+              {{- page.funding.disclaimer | markdownify | remove: "<p>" | remove: "</p>" | strip -}}
+            </p>
+          {%- endif -%}
+        </section>
+      {%- endif -%}
+
+      {%- comment -%} contact {%- endcomment -%}
+      {%- if page.contact -%}
+        <section class="background project_contact" id="contact">
+          <h2>Contact</h2>
+          {%- if page.contact.name -%}
+            <p>
+              <strong>{{ page.contact.name | escape }}</strong>
+              {%- if page.contact.role -%}, {{ page.contact.role | escape }}{%- endif -%}
+            </p>
+          {%- endif -%}
+          {%- if page.contact.address -%}
+            <p class="project_small">{{ page.contact.address | strip | escape | newline_to_br }}</p>
+          {%- endif -%}
+          {%- if page.contact.email -%}
+            <p>
+              {%- include link.html type="email" icon="" text=page.contact.email tooltip="" link=page.contact.email style="button" -%}
+            </p>
+          {%- endif -%}
+          {%- if page.contact.note -%}
+            <p class="project_small">
+              {{- page.contact.note | markdownify | remove: "<p>" | remove: "</p>" | strip -}}
+            </p>
+          {%- endif -%}
+          <p class="project_small">
+            <a href="{{ '/projects/' | relative_url }}">&larr; All projects</a>
+            &nbsp;&middot;&nbsp;
+            <a href="#top">&uarr; Back to top</a>
+          </p>
+        </section>
+      {%- endif -%}
+    </main>
+    {% include footer.html %}
+  </body>
+</html>

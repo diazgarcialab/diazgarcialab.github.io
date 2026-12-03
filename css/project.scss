@@ -1,0 +1,768 @@
+---
+---
+
+@import "palettes";
+@import "theme";
+@import "mixins";
+
+// project pages (layout: project) and the project list on /projects
+
+// height of the site header, which the section nav sits under. js/project.js
+// measures the real value; these are the fallbacks for the two header sizes
+// (the header switches to its compact form at 1040px, see header.scss)
+$header-height: 73px;
+$header-height-compact: 57px;
+$header-compact: 1040px;
+
+.project {
+  --project-header-h: #{$header-height};
+  --project-nav-h: 51px;
+
+  // one color per objective, reused by its card, tab, and timeline bars
+  --project-obj1: #68d391;
+  --project-obj2: #63b3ed;
+  --project-obj3: #f6ad55;
+  --project-obj4: #b794f4;
+  --project-obj5: #4fd1c5;
+  --project-obj6: #f687b3;
+  --project-gold: var(--logo-color, #dcaa00);
+
+  // color of the current item, gold unless it names an objective
+  --project-color: var(--project-gold);
+
+  @media (max-width: $header-compact) {
+    --project-header-h: #{$header-height-compact};
+  }
+
+  [data-color="1"] {
+    --project-color: var(--project-obj1);
+  }
+  [data-color="2"] {
+    --project-color: var(--project-obj2);
+  }
+  [data-color="3"] {
+    --project-color: var(--project-obj3);
+  }
+  [data-color="4"] {
+    --project-color: var(--project-obj4);
+  }
+  [data-color="5"] {
+    --project-color: var(--project-obj5);
+  }
+  [data-color="6"] {
+    --project-color: var(--project-obj6);
+  }
+
+  // sections come from the theme (section.scss). boxes inside a section use
+  // the opposite background of the section they sit in
+  & > section {
+    --project-surface: var(--bg-card);
+    scroll-margin-top: calc(var(--project-header-h) + var(--project-nav-h));
+
+    @media (max-width: $phone) {
+      padding: 44px 20px;
+    }
+  }
+
+  & > section:nth-of-type(even) {
+    --project-surface: var(--bg-canvas);
+  }
+
+  // the section nav already shows where you are, so skip the theme's flash
+  // on the section that a link jumps to
+  [data-glow="true"] {
+    animation: none;
+  }
+
+  strong {
+    font-weight: $semi-bold;
+  }
+}
+
+// banner
+
+.project_hero {
+  // reach up behind the see-through site header, like the image heroes do
+  margin-top: calc(-1 * var(--project-header-h));
+  padding: calc(80px + var(--project-header-h)) 40px 64px;
+  text-align: center;
+  background: radial-gradient(ellipse at 50% 0%, rgba($accent, 0.22), transparent 65%),
+    var(--bg-canvas);
+  border-bottom: 1px solid var(--border-subtle);
+
+  .project_title {
+    max-width: 24ch;
+    margin: 0 auto 0.5em;
+    padding: 0;
+    color: #ffffff;
+    font-size: 2.2rem;
+    font-weight: $bold;
+    letter-spacing: 0.5px;
+    line-height: 1.3;
+  }
+
+  .project_subtitle {
+    max-width: 620px;
+    margin: 0 auto;
+    color: rgba(255, 255, 255, 0.9);
+    font-size: 1.05rem;
+    text-align: center;
+  }
+
+  .project_eyebrow {
+    margin: 0 0 14px;
+    text-align: center;
+  }
+
+  .project_chips {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 22px;
+  }
+
+  .project_chip {
+    padding: 3px 14px;
+    border: 1px solid var(--border-subtle);
+    border-radius: 8px;
+    background: var(--bg-emphasized);
+    color: rgba(255, 255, 255, 0.9);
+    font-size: 0.85rem;
+    line-height: $spacing + 0.3;
+  }
+
+  @media (max-width: $tablet) {
+    .project_title {
+      font-size: 1.6rem;
+    }
+  }
+
+  @media (max-width: $phone) {
+    padding: calc(56px + var(--project-header-h)) 20px 44px;
+
+    .project_title {
+      font-size: 1.3rem;
+    }
+
+    .project_subtitle {
+      font-size: 0.95rem;
+    }
+  }
+}
+
+// small gold label above a project title (also used on /projects, outside
+// of .project, so it can't use the variables defined there)
+.project_eyebrow {
+  color: var(--logo-color, #dcaa00);
+  font-size: 0.8rem;
+  font-weight: $semi-bold;
+  letter-spacing: 0.12em;
+  line-height: $spacing;
+  text-transform: uppercase;
+}
+
+// section nav
+
+.project_nav {
+  position: sticky;
+  top: var(--project-header-h);
+  z-index: 20;
+  // the page background color, less see-through than the site header so the
+  // links stay readable when a white figure scrolls underneath
+  background: rgba(26, 32, 44, 0.92);
+  border-bottom: 1px solid var(--border-subtle);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+
+  ul {
+    display: flex;
+    gap: 4px;
+    max-width: $page;
+    margin: 0 auto;
+    padding: 8px 16px;
+    list-style: none;
+    overflow-x: auto;
+    scrollbar-width: none;
+
+    &::-webkit-scrollbar {
+      display: none;
+    }
+  }
+
+  li {
+    margin: 0;
+    padding: 0;
+
+    // centers the links when they fit, and lets the row scroll from its
+    // first link when they don't (on phones)
+    &:first-child {
+      margin-left: auto;
+    }
+
+    &:last-child {
+      margin-right: auto;
+    }
+  }
+
+  a {
+    display: block;
+    padding: 6px 12px;
+    border-radius: 8px;
+    color: var(--header-text);
+    font-size: 0.9rem;
+    font-weight: $medium;
+    line-height: $spacing;
+    text-decoration: none;
+    white-space: nowrap;
+    transition: background $fast, color $fast;
+
+    &:hover {
+      background: var(--nav-hover-bg);
+    }
+
+    &.project_nav_active {
+      background: var(--nav-active-bg);
+      color: var(--nav-active-color);
+    }
+  }
+}
+
+// text blocks
+
+.project_prose {
+  text-align: left;
+
+  // a markdown quote becomes a highlighted note
+  blockquote {
+    margin: 20px 0;
+    @include trim-v-margins;
+    padding: 14px 18px;
+    border: none;
+    border-left: 3px solid var(--accent);
+    border-radius: 0 8px 8px 0;
+    background: var(--nav-active-bg);
+  }
+}
+
+.project_callout {
+  margin: 20px 0;
+  padding: 14px 18px;
+  border-left: 3px solid var(--accent);
+  border-radius: 0 8px 8px 0;
+  background: var(--nav-active-bg);
+  text-align: left;
+}
+
+.project_prose,
+.project_details_body,
+.project_callout {
+  ul,
+  ol {
+    padding-left: 1.4em;
+
+    li {
+      padding-left: 0.2em;
+      text-align: left;
+    }
+  }
+}
+
+.project_lead {
+  max-width: 720px;
+  margin: 0 auto;
+  color: rgba(255, 255, 255, 0.9);
+  text-align: center;
+}
+
+.project_small {
+  max-width: 720px;
+  margin: 16px auto 0;
+  color: var(--fg-muted);
+  font-size: 0.85rem;
+  text-align: center;
+}
+
+// for screen readers only
+.project_hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+}
+
+// text beside a figure
+.project_split {
+  display: grid;
+  grid-template-columns: 1.3fr 1fr;
+  gap: 36px;
+  align-items: start;
+
+  & > * {
+    min-width: 0;
+  }
+
+  .project_figure {
+    margin-top: 0;
+  }
+
+  @media (max-width: $tablet) {
+    grid-template-columns: 1fr;
+  }
+}
+
+.project_figure {
+  margin: 26px 0 0;
+
+  .project_figure_image {
+    display: block;
+    padding: 12px;
+    border-radius: $radius;
+    background: #ffffff;
+  }
+
+  img {
+    display: block;
+    width: 100%;
+    height: auto;
+    border-radius: 4px;
+  }
+
+  figcaption {
+    margin-top: 10px;
+    color: var(--fg-muted);
+    font-size: 0.85rem;
+    line-height: 1.6;
+    text-align: left;
+  }
+}
+
+// boxes
+
+.project_grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 18px;
+  margin-top: 26px;
+}
+
+.project_grid_wide {
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+}
+
+h2 + .project_grid {
+  margin-top: 0;
+}
+
+.project_card {
+  padding: 22px 24px;
+  border: 1px solid var(--border-subtle);
+  border-radius: $radius-lg;
+  background: var(--project-surface);
+  text-align: left;
+
+  h3,
+  h4 {
+    margin: 0 0 0.6em;
+    padding: 0;
+    font-size: 1.05rem;
+    letter-spacing: 0.5px;
+    line-height: 1.3;
+    text-align: left;
+  }
+
+  p {
+    margin: 0;
+  }
+
+  .project_tag + h3 {
+    margin-top: 12px;
+  }
+}
+
+.project_tag {
+  display: inline-block;
+  padding: 2px 10px;
+  border-radius: 8px;
+  background: var(--project-color);
+  color: var(--bg-canvas);
+  font-size: 0.75rem;
+  font-weight: $semi-bold;
+  line-height: $spacing + 0.3;
+  text-shadow: none;
+}
+
+.project_stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 14px;
+  margin: 30px 0 10px;
+}
+
+.project_stat {
+  padding: 16px 18px;
+  border: 1px solid var(--border-subtle);
+  border-radius: $radius-lg;
+  background: var(--project-surface);
+  text-align: center;
+
+  b {
+    display: block;
+    color: var(--link);
+    font-size: 1.7rem;
+    font-weight: $bold;
+    line-height: 1.2;
+  }
+
+  span {
+    display: block;
+    color: var(--fg-muted);
+    font-size: 0.85rem;
+    line-height: 1.5;
+  }
+}
+
+.project_details {
+  margin: 10px 0;
+  border: 1px solid var(--border-subtle);
+  border-radius: $radius-lg;
+  background: var(--project-surface);
+  text-align: left;
+
+  summary {
+    position: relative;
+    padding: 13px 46px 13px 18px;
+    font-weight: $semi-bold;
+    list-style: none;
+    cursor: pointer;
+
+    &::-webkit-details-marker {
+      display: none;
+    }
+
+    &::after {
+      content: "+";
+      position: absolute;
+      top: 50%;
+      right: 18px;
+      color: var(--link);
+      font-size: 1.3rem;
+      font-weight: $regular;
+      transform: translateY(-50%);
+    }
+  }
+
+  &[open] summary::after {
+    content: "\2013";
+  }
+
+  .project_details_body {
+    padding: 0 18px 14px;
+  }
+}
+
+.project_more {
+  margin-top: 22px;
+}
+
+// tabs
+
+.project_tablist {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 18px 0;
+}
+
+.project_tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  max-width: none;
+  min-height: 0;
+  margin: 0;
+  padding: 6px 14px;
+  border: 1px solid var(--border-subtle);
+  border-radius: 8px;
+  background: transparent;
+  color: var(--fg-text);
+  font-family: $sans;
+  font-size: 0.9rem;
+  font-weight: $medium;
+  line-height: $spacing;
+  cursor: pointer;
+  transition: background $fast, color $fast, border-color $fast;
+
+  &:hover {
+    background: var(--nav-hover-bg);
+  }
+
+  &[aria-selected="true"] {
+    border-color: rgba($light-accent, 0.4);
+    background: var(--nav-active-bg);
+    color: var(--nav-active-color);
+  }
+}
+
+.project_dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--project-color);
+}
+
+.project_panel {
+  padding: 26px 28px;
+  border: 1px solid var(--border-subtle);
+  border-radius: $radius-lg;
+  background: var(--bg-canvas);
+  text-align: left;
+
+  &[hidden] {
+    display: none;
+  }
+
+  h3 {
+    margin: 0 0 0.6em;
+    padding: 0;
+    font-size: 1.05rem;
+    letter-spacing: 0.5px;
+    line-height: 1.3;
+    text-align: left;
+  }
+
+  @media (max-width: $phone) {
+    padding: 20px 18px;
+  }
+}
+
+// timeline
+
+.project_phases {
+  margin-top: 26px;
+  padding: 20px 22px;
+  border: 1px solid var(--border-subtle);
+  border-radius: $radius-lg;
+  background: var(--bg-canvas);
+  text-align: left;
+  overflow-x: auto;
+}
+
+.project_phase_grid {
+  display: grid;
+  grid-template-columns: minmax(170px, 1.1fr) repeat(var(--project-years, 4), minmax(70px, 1fr));
+  gap: 10px 0;
+  align-items: center;
+  min-width: 540px;
+}
+
+.project_phase_year {
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--border-subtle);
+  color: var(--fg-muted);
+  font-size: 0.82rem;
+  font-weight: $medium;
+  line-height: 1.4;
+  text-align: center;
+}
+
+.project_phase_label {
+  grid-column: 1;
+  padding-right: 12px;
+  font-size: 0.9rem;
+  line-height: 1.4;
+}
+
+.project_phase_bar {
+  height: 12px;
+  margin: 0 4px;
+  border-radius: 6px;
+  background: var(--project-color);
+}
+
+// team
+
+.project_person {
+  text-align: center;
+
+  h3,
+  h4 {
+    margin-bottom: 0.2em;
+    text-align: center;
+  }
+
+  p {
+    font-size: 0.92rem;
+    line-height: 1.7;
+  }
+}
+
+.project_avatar {
+  display: grid;
+  place-items: center;
+  width: 64px;
+  height: 64px;
+  margin: 0 auto 12px;
+  border-radius: 50%;
+  background: var(--project-color);
+  color: var(--bg-canvas);
+  font-weight: $semi-bold;
+  text-shadow: none;
+}
+
+.project_role {
+  display: inline-block;
+  margin-bottom: 0.6em;
+  padding: 1px 10px;
+  border-radius: 8px;
+  background: var(--bg-emphasized);
+  color: var(--fg-muted);
+  font-size: 0.8rem;
+  line-height: $spacing + 0.3;
+}
+
+.project_affiliation {
+  margin-bottom: 0.8em;
+  color: var(--fg-muted);
+  font-size: 0.85rem;
+  line-height: 1.6;
+
+  &:last-child {
+    margin-bottom: 0;
+  }
+}
+
+.project_subheading {
+  margin: 34px 0 0;
+  padding: 0;
+  font-size: 1.05rem;
+  letter-spacing: 0.5px;
+
+  & + .project_grid {
+    margin-top: 14px;
+  }
+}
+
+// updates
+
+.project_lead + .project_update {
+  margin-top: 26px;
+}
+
+.project_update {
+  margin: 0 0 18px;
+  @include trim-v-margins;
+  padding: 24px 26px;
+  border: 1px solid var(--border-subtle);
+  border-radius: $radius-lg;
+  background: var(--bg-canvas);
+  text-align: left;
+
+  .project_update_date {
+    color: var(--project-gold);
+    font-size: 0.78rem;
+    font-weight: $semi-bold;
+    letter-spacing: 0.08em;
+    line-height: $spacing + 0.3;
+    text-transform: uppercase;
+  }
+
+  .project_kind {
+    display: inline-block;
+    margin-left: 8px;
+    padding: 1px 9px;
+    border-radius: 8px;
+    background: var(--nav-active-bg);
+    color: var(--link);
+    font-size: 0.75rem;
+    font-weight: $medium;
+    letter-spacing: 0;
+    text-transform: none;
+    vertical-align: 1px;
+  }
+
+  h3 {
+    margin: 0.3em 0 0.6em;
+    padding: 0;
+    font-size: 1.05rem;
+    letter-spacing: 0.5px;
+    line-height: 1.3;
+    text-align: left;
+  }
+
+  .project_cite {
+    margin: 14px 0 16px;
+    padding-left: 14px;
+    border-left: 3px solid var(--border-subtle);
+    color: var(--fg-muted);
+    font-size: 0.88rem;
+    line-height: 1.6;
+  }
+
+  .project_links {
+    margin-top: 18px;
+
+    .link {
+      margin: 4px 8px 4px 0;
+    }
+  }
+
+  @media (max-width: $phone) {
+    padding: 20px 18px;
+  }
+}
+
+// funding and contact
+
+.project_funding {
+  max-width: 820px;
+  margin: 0 auto;
+
+  p {
+    text-align: center;
+  }
+}
+
+.project_contact {
+  p {
+    text-align: center;
+  }
+
+  .link[data-style="button"] {
+    margin: 0;
+  }
+}
+
+// project list on /projects (uses the theme's "feature" styles)
+
+.project_excerpt {
+  .project_eyebrow {
+    margin: 0 0 6px;
+  }
+
+  .feature_title {
+    margin: 0 0 12px;
+    padding: 0;
+    font-size: 1.2rem;
+    letter-spacing: 0.5px;
+    line-height: 1.3;
+
+    a {
+      color: var(--fg-heading);
+      text-decoration: none;
+
+      &:hover {
+        color: var(--link);
+      }
+    }
+  }
+
+  @media (max-width: $tablet) {
+    .project_eyebrow {
+      text-align: center;
+    }
+  }
+}

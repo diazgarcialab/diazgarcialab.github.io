@@ -1,0 +1,31 @@
+{%- comment -%}
+  Figure for project pages: the image on a white plate (most are diagrams
+  with a white background), linked to the full-size file, with a caption.
+
+  Takes one "figure" from a project's front matter:
+    image: path to the image
+    alt: description of the image for screen readers
+    caption: text shown under the image (markdown)
+    width, height: optional, the image's size in pixels. With these the page
+      keeps the right space free while the image loads.
+{%- endcomment -%}
+
+{%- assign figure = include.figure -%}
+
+{%- if figure.image -%}
+  <figure class="project_figure">
+    <a class="project_figure_image" href="{{ figure.image | relative_url }}">
+      <img
+        src="{{ figure.image | relative_url }}"
+        alt="{{ figure.alt | escape }}"
+        {% if figure.width and figure.height %}width="{{ figure.width }}" height="{{ figure.height }}"{% endif %}
+        loading="lazy"
+      >
+    </a>
+    {%- if figure.caption -%}
+      <figcaption>
+        {{- figure.caption | markdownify | remove: "<p>" | remove: "</p>" | strip -}}
+      </figcaption>
+    {%- endif -%}
+  </figure>
+{%- endif -%}

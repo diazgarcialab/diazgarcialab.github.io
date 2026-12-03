@@ -1,0 +1,16 @@
+{%- comment -%}
+  Collapsible blocks for project pages.
+
+  Takes "items", a list from a project's front matter where each entry has:
+    title: the line that is always visible
+    text: what shows when it is opened (markdown)
+{%- endcomment -%}
+
+{%- for item in include.items -%}
+  <details class="project_details">
+    <summary>{{ item.title | escape }}</summary>
+    <div class="project_details_body">
+      {{ item.text | markdownify }}
+    </div>
+  </details>
+{%- endfor -%}
