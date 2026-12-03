@@ -65,9 +65,9 @@ goals:
     - title: Engage the industry
       text: Use the trial vineyards as demonstration sites for field days, tastings, and workshops, and track adoption.
   figure:
-    image: images/projects/disease-resistant-winegrapes/project-roadmap.jpg
-    width: 1500
-    height: 1405
+    image: images/projects/disease-resistant-winegrapes/project-roadmap.png
+    width: 1912
+    height: 1596
     alt: "Diagram: advanced selections at UC Davis lead to elite selections tested at trial sites in California, Texas and West Virginia; field performance, nursery traits, and wine chemistry and sensory data feed genomic prediction and grower-informed selection to deliver new disease-resistant cultivars."
     caption: "Roadmap: field performance (Objective 1), nursery traits (Objective 2), and wine quality (Objective 3) guide which selections are released, while extension (Objective 4) runs across all sites."
 
